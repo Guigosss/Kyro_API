@@ -11,6 +11,7 @@ public record WorkoutSessionResponse(
         String nom,
         LocalDate date,
         String notes,
+        Integer durationSeconds,
         Integer userId,
         List<ExerciseWorkoutResponse> exercises
 ) {
@@ -21,6 +22,7 @@ public record WorkoutSessionResponse(
           workoutSession.getName(),
           workoutSession.getDate(),
           workoutSession.getNotes(),
+          workoutSession.getDurationSeconds(),
           workoutSession.getUser().getId(),
           exercises
         );

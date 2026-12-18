@@ -14,7 +14,7 @@ CREATE TABLE exercise_musclegroup
 (
     exercise_id    INTEGER NOT NULL,
     musclegroup_id INTEGER NOT NULL,
-    is_enabled     BOOLEAN NOT NULL,
+    is_enabled     BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT pk_exercise_musclegroup PRIMARY KEY (exercise_id, musclegroup_id)
 );
 
@@ -63,6 +63,7 @@ CREATE TABLE workout_session
     name       VARCHAR(255)                             NOT NULL,
     date       date,
     notes      VARCHAR(255)                             NOT NULL,
+    duration_seconds INTEGER,
     user_id    INTEGER                                  NOT NULL,
     CONSTRAINT pk_workout_session PRIMARY KEY (id)
 );

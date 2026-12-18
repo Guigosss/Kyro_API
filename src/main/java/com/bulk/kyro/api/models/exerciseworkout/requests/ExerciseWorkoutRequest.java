@@ -4,6 +4,7 @@ import com.bulk.kyro.api.models.workoutset.requests.WorkoutSetRequest;
 import com.bulk.kyro.dl.entities.ExerciseEntity;
 import com.bulk.kyro.dl.entities.WorkoutSessionEntity;
 import com.bulk.kyro.dl.entities.WorkoutSetEntity;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
@@ -12,7 +13,7 @@ import java.util.stream.IntStream;
 
 public record ExerciseWorkoutRequest(
         @NotNull Integer exerciseId,
-        @NotEmpty List<WorkoutSetRequest> sets
+        @NotEmpty List<@Valid WorkoutSetRequest> sets
 ) {
 
     public List<WorkoutSetEntity> toEntities(

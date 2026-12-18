@@ -97,13 +97,13 @@ public class Seed implements CommandLineRunner {
 
         //- Workout Session Entities
         WorkoutSessionEntity push = workoutSessionRepository.save(
-                new WorkoutSessionEntity("Push Day", LocalDate.now().minusDays(6), "Bonne séance pectoraux.", user));
+                new WorkoutSessionEntity("Push Day", LocalDate.now().minusDays(6), "Bonne séance pectoraux.", 3600, user));
 
         WorkoutSessionEntity pull = workoutSessionRepository.save(
-                new WorkoutSessionEntity("Pull Day", LocalDate.now().minusDays(4), "Bonnes sensations sur le dos.", user));
+                new WorkoutSessionEntity("Pull Day", LocalDate.now().minusDays(4), "Bonnes sensations sur le dos.", 3300, user));
 
         WorkoutSessionEntity legs = workoutSessionRepository.save(
-                new WorkoutSessionEntity("Leg Day", LocalDate.now().minusDays(2), "Séance jambes assez intense.", user));
+                new WorkoutSessionEntity("Leg Day", LocalDate.now().minusDays(2), "Séance jambes assez intense.", 4200, user));
 
         //- Workout Set Entities
         //- Push

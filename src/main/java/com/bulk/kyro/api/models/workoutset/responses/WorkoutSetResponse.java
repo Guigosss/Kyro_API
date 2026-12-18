@@ -6,6 +6,7 @@ public record WorkoutSetResponse(
         Integer id,
         Double weight,
         Integer reps,
+        Integer durationSeconds,
         Integer orderIndex
 ) {
     public static WorkoutSetResponse fromEntity(WorkoutSetEntity workoutSet) {
@@ -13,6 +14,7 @@ public record WorkoutSetResponse(
           workoutSet.getId(),
           workoutSet.getWeight(),
           workoutSet.getReps(),
+          workoutSet.getDurationSeconds(),
           workoutSet.getOrderIndex()
         );
     }

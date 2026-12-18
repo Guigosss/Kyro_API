@@ -27,12 +27,13 @@ public class WorkoutSetEntity {
     private Integer id;
 
     @Getter @Setter
-    @Column(nullable = false)
     private Double weight;
 
     @Getter @Setter
-    @Column(nullable = false)
     private Integer reps;
+
+    @Getter @Setter
+    private Integer durationSeconds;
 
     @Getter @Setter
     @Column(nullable = false)

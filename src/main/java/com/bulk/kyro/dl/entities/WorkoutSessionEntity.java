@@ -47,6 +47,9 @@ public class WorkoutSessionEntity {
     private String notes;
 
     @Getter @Setter
+    private Integer durationSeconds;
+
+    @Getter @Setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
@@ -55,10 +58,11 @@ public class WorkoutSessionEntity {
     @OneToMany(mappedBy = "session", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WorkoutSetEntity> sets = new ArrayList<>();
 
-    public WorkoutSessionEntity(String name, LocalDate date, String notes, UserEntity user) {
+    public WorkoutSessionEntity(String name, LocalDate date, String notes, Integer durationSeconds, UserEntity user) {
         this.name = name;
         this.date = date;
         this.notes = notes;
+        this.durationSeconds = durationSeconds;
         this.user = user;
     }
 }
