@@ -10,6 +10,7 @@ import com.bulk.kyro.bll.exceptions.workout.WorkoutSessionNotFoundException;
 import com.bulk.kyro.bll.exceptions.workout.EmptyWorkoutSessionException;
 import com.bulk.kyro.bll.exceptions.workout.DuplicateExerciseInSessionException;
 import com.bulk.kyro.bll.exceptions.workout.EmptyExerciseSetsException;
+import com.bulk.kyro.bll.exceptions.workout.InvalidWorkoutSetException;
 import com.bulk.kyro.bll.exceptions.workout.WorkoutSetNotFoundException;
 import com.bulk.kyro.bll.services.WorkoutSessionService;
 import com.bulk.kyro.bll.services.WorkoutSetService;
@@ -19,6 +20,7 @@ import com.bulk.kyro.dl.entities.ExerciseEntity;
 import com.bulk.kyro.dl.entities.UserEntity;
 import com.bulk.kyro.dl.entities.WorkoutSessionEntity;
 import com.bulk.kyro.dl.entities.WorkoutSetEntity;
+import com.bulk.kyro.dl.enums.Measure;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -65,6 +67,7 @@ public class WorkoutSessionServiceImpl implements WorkoutSessionService {
         existing.setName(request.name());
         existing.setDate(request.date());
         existing.setNotes(request.notes());
+        existing.setDurationSeconds(request.durationSeconds());
 
         saveExerciseWorkouts(existing, request.exercises());
     }
@@ -105,14 +108,15 @@ public class WorkoutSessionServiceImpl implements WorkoutSessionService {
         Set<Integer> receivedIds = new HashSet<>();
 
         for (ExerciseWorkoutRequest ew : exercises) {
-            ExerciseEntity exercise = exerciseRepository.findById(ew.exerciseId()).orElseThrow(() -> new ExerciseNotFoundException(ew.exerciseId()));
+            ExerciseEntity exercise = exerciseRepository.findVisibleById(ew.exerciseId(), session.getUser().getId()).orElseThrow(() -> new ExerciseNotFoundException(ew.exerciseId()));
 
             for (int i = 0; i < ew.sets().size(); i++) {
                 WorkoutSetRequest request = ew.sets().get(i);
+                validateSet(exercise, request);
 
                 if (request.id() == null) {
                     //- Create Workout Set
-                    workoutSetService.save(new WorkoutSetEntity(request.weight(), request.reps(), i + 1, session, exercise));
+                    workoutSetService.save(request.toEntity(i + 1, session, exercise));
                 } else {
                     //- Update Workout Set
                     WorkoutSetEntity set = existingSets.stream()
@@ -122,6 +126,7 @@ public class WorkoutSessionServiceImpl implements WorkoutSessionService {
 
                     set.setWeight(request.weight());
                     set.setReps(request.reps());
+                    set.setDurationSeconds(request.durationSeconds());
                     set.setOrderIndex(i + 1);
 
                     receivedIds.add(set.getId());
@@ -135,6 +140,21 @@ public class WorkoutSessionServiceImpl implements WorkoutSessionService {
                 .toList();
 
         workoutSetService.deleteAll(toDelete);
+    }
+
+    //- REPS needs weight and reps, DURATION needs a duration, BOTH needs reps and a duration
+    private void validateSet(ExerciseEntity exercise, WorkoutSetRequest set) {
+        Measure measure = exercise.getMeasure();
+
+        if (measure == Measure.REPS && set.weight() == null) {
+            throw new InvalidWorkoutSetException(exercise.getName() + " needs a weight.");
+        }
+        if (measure != Measure.DURATION && set.reps() == null) {
+            throw new InvalidWorkoutSetException(exercise.getName() + " needs reps.");
+        }
+        if (measure != Measure.REPS && set.durationSeconds() == null) {
+            throw new InvalidWorkoutSetException(exercise.getName() + " needs a duration.");
+        }
     }
 
     private void validateExercises(List<ExerciseWorkoutRequest> exercises) {

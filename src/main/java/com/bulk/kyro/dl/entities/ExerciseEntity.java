@@ -1,12 +1,17 @@
 package com.bulk.kyro.dl.entities;
 
+import com.bulk.kyro.dl.enums.Measure;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Table;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Column;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.JoinColumn;
 import lombok.NoArgsConstructor;
@@ -24,18 +29,22 @@ import java.util.Set;
 @Entity
 @Table(name = "exercise")
 @NoArgsConstructor @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false) @ToString
+@EqualsAndHashCode(callSuper = false) @ToString
 @SoftDelete(columnName = "is_enabled", strategy = SoftDeleteType.ACTIVE)
 public class ExerciseEntity extends BaseEntity {
 
     @Getter
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @EqualsAndHashCode.Include
     private Integer id;
 
     @Getter @Setter
     @Column(nullable = false)
     private String name;
+
+    @Getter @Setter
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Measure measure = Measure.REPS;
 
     @Getter @Setter
     @ManyToMany
@@ -45,6 +54,11 @@ public class ExerciseEntity extends BaseEntity {
             inverseJoinColumns = @JoinColumn(name = "musclegroup_id")
     )
     private Set<MuscleGroupEntity> muscleGroups = new HashSet<>();
+
+    @Getter @Setter
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
 
     public ExerciseEntity(String name) {
         this.name = name;
