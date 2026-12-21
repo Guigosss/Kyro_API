@@ -20,11 +20,12 @@ import java.util.Set;
 @Entity
 @Table(name = "muscle_group")
 @NoArgsConstructor @AllArgsConstructor
-@EqualsAndHashCode(callSuper = false) @ToString
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false) @ToString
 public class MuscleGroupEntity {
 
     @Getter
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Integer id;
 
     @Getter @Setter

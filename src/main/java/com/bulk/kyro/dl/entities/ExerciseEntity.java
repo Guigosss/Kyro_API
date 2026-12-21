@@ -20,8 +20,6 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.SoftDelete;
-import org.hibernate.annotations.SoftDeleteType;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -29,12 +27,12 @@ import java.util.Set;
 @Entity
 @Table(name = "exercise")
 @NoArgsConstructor @AllArgsConstructor
-@EqualsAndHashCode(callSuper = false) @ToString
-@SoftDelete(columnName = "is_enabled", strategy = SoftDeleteType.ACTIVE)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false) @ToString
 public class ExerciseEntity extends BaseEntity {
 
     @Getter
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Integer id;
 
     @Getter @Setter
@@ -59,6 +57,11 @@ public class ExerciseEntity extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private UserEntity user;
+
+    //- false = hidden from the lists, but still readable in the old sessions
+    @Getter @Setter
+    @Column(name = "is_enabled", nullable = false)
+    private boolean enabled = true;
 
     public ExerciseEntity(String name) {
         this.name = name;

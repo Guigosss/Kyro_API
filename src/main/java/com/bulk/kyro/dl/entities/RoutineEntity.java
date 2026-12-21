@@ -25,11 +25,12 @@ import java.util.List;
 @Entity
 @Table(name = "routine")
 @NoArgsConstructor @AllArgsConstructor
-@EqualsAndHashCode(callSuper = false) @ToString
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false) @ToString
 public class RoutineEntity extends BaseEntity {
 
     @Getter
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Integer id;
 
     @Getter @Setter

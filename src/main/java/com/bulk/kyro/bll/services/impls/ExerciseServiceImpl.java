@@ -48,7 +48,7 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Override
     @Transactional
     public ExerciseResponse update(Integer id, ExerciseRequest request, UserEntity user) {
-        ExerciseEntity existing = findEntityById(id, user);
+        ExerciseEntity existing = findEditableById(id, user);
         Set<MuscleGroupEntity> muscleGroups = muscleGroupService.findAllByIds(request.muscleGroupIds());
 
         existing.setName(request.name());
@@ -62,12 +62,24 @@ public class ExerciseServiceImpl implements ExerciseService {
     @Override
     @Transactional
     public void delete(Integer id, UserEntity user) {
-        exerciseRepository.delete(findEntityById(id, user));
+        //- Not a real delete: the old sessions still use the exercise
+        findEditableById(id, user).setEnabled(false);
     }
 
     private ExerciseEntity findEntityById(Integer id, UserEntity user) {
         return exerciseRepository.findVisibleById(id, userId(user))
                 .orElseThrow(() -> new ExerciseNotFoundException(id));
+    }
+
+    //- The catalog (no owner) can only be changed by an admin
+    private ExerciseEntity findEditableById(Integer id, UserEntity user) {
+        ExerciseEntity exercise = findEntityById(id, user);
+        boolean isAdmin = user.getRole().getName().equals("ADMIN");
+
+        if (exercise.getUser() == null && !isAdmin) {
+            throw new ExerciseNotFoundException(id);
+        }
+        return exercise;
     }
 
     //- null when nobody is logged in: only the catalog is visible

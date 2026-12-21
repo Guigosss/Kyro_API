@@ -59,14 +59,14 @@ public class ExerciseController {
         return ResponseEntity.created(uri).build();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     @PutMapping("/{id}")
     public ResponseEntity<Void> update(@PathVariable Integer id, @Valid @RequestBody ExerciseRequest exerciseRequest, @AuthenticationPrincipal UserEntity user) {
         exerciseService.update(id, exerciseRequest, user);
         return ResponseEntity.noContent().build();
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id, @AuthenticationPrincipal UserEntity user) {
         exerciseService.delete(id, user);

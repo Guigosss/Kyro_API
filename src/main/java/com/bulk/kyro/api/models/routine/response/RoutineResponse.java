@@ -1,6 +1,7 @@
 package com.bulk.kyro.api.models.routine.response;
 
 import com.bulk.kyro.api.models.exercise.responses.ExerciseResponse;
+import com.bulk.kyro.dl.entities.ExerciseEntity;
 import com.bulk.kyro.dl.entities.RoutineEntity;
 
 import java.util.List;
@@ -15,6 +16,7 @@ public record RoutineResponse(
                 routine.getId(),
                 routine.getName(),
                 routine.getExercises().stream()
+                        .filter(ExerciseEntity::isEnabled)
                         .map(ExerciseResponse::fromEntity)
                         .toList()
         );
